@@ -1,0 +1,32 @@
+{
+  "features": {
+    "word": {
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 2,
+      "max_features": 200000,
+      "sublinear_tf": true,
+      "strip_accents": "unicode",
+      "lowercase": true
+    },
+    "char": {
+      "analyzer": "char_wb",
+      "ngram_range": [
+        2,
+        5
+      ],
+      "min_df": 3,
+      "max_features": 300000,
+      "sublinear_tf": true,
+      "lowercase": true
+    }
+  },
+  "n_features": 132836,
+  "C": 0.03,
+  "class_weight": "balanced",
+  "model": "LinearSVC one-vs-rest",
+  "trained_on": "train split, ground-truth harmful comments only",
+  "thresholds": "per-label, max-F1 on val harmful comments"
+}

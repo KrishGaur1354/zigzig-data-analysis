@@ -1,0 +1,6 @@
+toxic: fuck, fucking, you, shit, stupid, suck, fuck you, go, off, the fuck, shut, faggot, gay, you re, bitch
+severe_toxic: fuck, fucking, bitch, asshole, shit, dick, fuckin, ass, suck, fucker, cunt, faggot, fuck you, cock, motherfucker
+obscene: fuck, fucking, shit, bitch, ass, asshole, suck, dick, cunt, fuck you, faggot, the fuck, cock, bastard, fucker
+threat: die, kill, will, death, kill you, hope, ll, going to, dead, you die, shoot, going, destroy, rape, you
+insult: you, bitch, fucking, idiot, fuck, faggot, asshole, stupid, ass, fuck you, cunt, suck, fat, go, bastard
+identity_hate: gay, nigger, faggot, jew, homosexual, niggers, nigga, nazi, jews, homo, white, muslim, black, fucking, racist

@@ -1,0 +1,6 @@
+data/
+*.npz
+*.log
+__pycache__/
+*.pyc
+outputs/prelim_jigsaw2018/*scores*
