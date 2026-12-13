@@ -96,9 +96,44 @@ Ground-truth harmful test comments (22,425). Source: `outputs/stage2_metrics_tes
 - Per-label thresholds matter: macro-F1 is 0.754 with tuned thresholds and 0.698 at the default threshold 0. Threat drops from 0.607 to 0.470.
 - Model size: 403,323 features × 6 SVMs = 2.42 M weights (2.13 M non-zero).
 
-### Ablation, learning curve, baselines
+### Ablation, baselines, data size
 
-*In progress: `src/stage2_analysis.py` is still running; tables will be added in the next commit.*
+All rows use the same protocol (train on harmful-train, thresholds tuned on harmful-val, scored on harmful-test), macro-F1 over the six labels. Source: `outputs/stage2_ablation_baselines.csv`, `outputs/stage2_learning_curve.csv`.
+
+**Feature sets and baselines**
+
+| Model | Features | Macro-F1 | threat | sexual_explicit | obscene |
+|---|---|---|---|---|---|
+| **SVM, word + char (final)** | 403,323 | **0.754** | 0.607 | 0.635 | 0.696 |
+| SVM, char only | 203,323 | 0.747 | 0.598 | 0.600 | 0.690 |
+| SVM, word only | 200,000 (cap) | 0.746 | 0.592 | 0.629 | 0.678 |
+| Multinomial NB, word | 200,000 | 0.658 | 0.508 | 0.467 | 0.502 |
+| kNN (k=25, cosine, word) \* | 200,000 | 0.666 | 0.519 | 0.510 | 0.530 |
+| SVM, word + char, same 5k subset \* | 403,323 | 0.767 | 0.664 | 0.641 | 0.704 |
+
+\* kNN is slow, so it was scored on a fixed random 5,000-comment subset of harmful val/test. Compare it only with the last row, which is the SVM on the same subset (0.767 vs 0.666), not with the full-test rows.
+
+- The SVM beats both baselines by about 9-10 macro-F1 points; the gap is largest on the rare labels (sexual_explicit 0.64 vs 0.47-0.51).
+- Combining word and char features helps only modestly (+0.8 points over either alone). Char n-grams help `obscene` and `identity_attack` (spelling variants, obfuscation); word n-grams help `sexual_explicit`.
+
+**Data size** (random subsets of the harmful training set, mean of 2 draws; 100% is one run)
+
+| Training fraction | Comments | Macro-F1 | threat | sexual_explicit | identity_attack |
+|---|---|---|---|---|---|
+| 1% | ~1,000 | 0.581 | 0.369 | 0.288 | 0.602 |
+| 5% | ~5,200 | 0.676 | 0.461 | 0.491 | 0.668 |
+| 10% | ~10,400 | 0.708 | 0.530 | 0.553 | 0.680 |
+| 25% | ~25,900 | 0.732 | 0.559 | 0.602 | 0.696 |
+| 50% | ~51,800 | 0.743 | 0.585 | 0.616 | 0.703 |
+| 100% | 103,677 | 0.754 | 0.607 | 0.635 | 0.717 |
+
+- More data helps, with diminishing returns: 25% of the data reaches 97% of the full-data score (0.732 vs 0.754). The curve is still slowly rising at 100%.
+- Rare labels benefit most (`sexual_explicit` 0.29 -> 0.64, `threat` 0.37 -> 0.61); `toxicity` and `insult` are flat after 1-5%.
+
+**What the model learns** (top word weights, `outputs/stage2_top_features.txt`)
+
+- `threat`: kill, shoot, die, hang, shot, death, burn. `sexual_explicit`: anatomical and sexual terms. These are clean lexical cues, so the remaining errors are probably context cases (quoting or discussing violence, rather than threatening it).
+- `identity_attack` is dominated by **identity terms** (black, white, muslims, gay, jews...), not by abusive words. A linear model on words can therefore confuse a neutral mention of an identity group with an attack on it. This is the "unintended bias" issue the dataset is named for; we have not yet measured it (the dataset's identity columns would allow it).
 
 ## 6. Handoff to Person 3
 

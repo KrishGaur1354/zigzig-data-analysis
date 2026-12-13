@@ -1,0 +1,6 @@
+toxicity: stupid, idiot, stupidity, idiots, pathetic, crap, moron, idiotic, ass, ignorant, fools, hypocrite, suck, dumb, disgusting
+obscene: damn, shit, darn, crap, ass, bitch, damned, bullshit, fuck, pussy, sh, fucking, whore, dammit, arse
+identity_attack: black, white, muslims, muslim, gay, blacks, islam, gays, mexicans, transgender, whites, homosexual, jews, homosexuals, christians
+insult: stupid, idiot, idiots, ignorant, stupidity, pathetic, dumb, fool, fools, moron, hypocrite, idiotic, hypocrites, scum, loser
+threat: kill, shoot, die, hang, shot, killing, death, burn, fire, punch, executed, kick, bullet, them, shooting
+sexual_explicit: sex, penis, ass, pussy, genitals, vagina, butt, balls, sexual, anal, rape, raped, masturbation, arse, testicles

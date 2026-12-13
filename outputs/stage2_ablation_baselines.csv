@@ -1,0 +1,7 @@
+method,macro_f1,toxicity,obscene,identity_attack,insult,threat,sexual_explicit,n_features
+SVM word,0.7459,0.9824,0.6783,0.7109,0.8834,0.5915,0.6291,200000
+SVM char,0.7466,0.9821,0.6904,0.721,0.889,0.5975,0.5999,203323
+SVM both,0.7542,0.9818,0.696,0.7166,0.8884,0.6073,0.635,403323
+Multinomial NB (word tf-idf),0.658,0.9808,0.5021,0.6237,0.8657,0.5084,0.4671,200000
+"kNN k=25 (word tf-idf, cosine) [5k eval subset]",0.6659,0.9819,0.5298,0.5983,0.8568,0.5187,0.5097,200000
+SVM word+char [same 5k eval subset],0.7669,0.982,0.7035,0.7248,0.8852,0.6644,0.6414,403323
