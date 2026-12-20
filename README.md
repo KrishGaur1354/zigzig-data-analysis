@@ -11,7 +11,7 @@ The work is split into a two-stage pipeline plus a direct baseline:
 |---|---|---|
 | 1 | Stage 1: harmful vs. harmless | word TF-IDF + logistic regression (NB baseline) |
 | **2** | **Stage 2: which toxicity labels, within harmful comments** | **one-vs-rest LinearSVC, word + char TF-IDF** (this folder, `src/stage2_*.py`) |
-| 3 | Direct 6-label baseline and pipeline evaluation | same SVM as Person 2, applied to every comment; optional DistilBERT |
+| 3 (Bedo) | Direct 6-label baseline and pipeline evaluation | same SVM as Person 2, applied to every comment; optional DistilBERT |
 
 ---
 
@@ -147,14 +147,14 @@ All rows use the same protocol (train on harmful-train, thresholds tuned on harm
 src/common.py            data loading, label definition, shared split
 src/stage2_svm.py        main Stage 2 run
 src/stage2_analysis.py   ablation / learning curve / baselines / top features
-src/flat_svm.py          Person 3: flat 6-label baseline
-src/pipeline_eval.py     Person 3: Stage 1 -> Stage 2 chain vs flat baseline
+src/flat_svm.py          Person 3 (Bedo): flat 6-label baseline
+src/pipeline_eval.py     Person 3 (Bedo): Stage 1 -> Stage 2 chain vs flat baseline
 outputs/                 metrics, thresholds, config, per-comment scores
 outputs/prelim_jigsaw2018/   superseded 2018 preliminary run
 data/                    raw data (git-ignored)
 ```
 
-## 8. Person 3: flat baseline and pipeline evaluation
+## 8. Person 3 (Bedo): flat baseline and pipeline evaluation
 
 **Status:** code done and tested end to end on synthetic data in the 2019 format. Not yet run on the real data; the pipeline comparison also needs Person 1's output.
 
