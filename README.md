@@ -147,7 +147,45 @@ All rows use the same protocol (train on harmful-train, thresholds tuned on harm
 src/common.py            data loading, label definition, shared split
 src/stage2_svm.py        main Stage 2 run
 src/stage2_analysis.py   ablation / learning curve / baselines / top features
+src/flat_svm.py          Person 3: flat 6-label baseline
+src/pipeline_eval.py     Person 3: Stage 1 -> Stage 2 chain vs flat baseline
 outputs/                 metrics, thresholds, config, per-comment scores
 outputs/prelim_jigsaw2018/   superseded 2018 preliminary run
 data/                    raw data (git-ignored)
+```
+
+## 8. Person 3: flat baseline and pipeline evaluation
+
+**Status:** code done and tested end to end on synthetic data in the 2019 format. Not yet run on the real data; the pipeline comparison also needs Person 1's output.
+
+### Flat baseline (`src/flat_svm.py`)
+
+- **Model:** the same featurizer and one-vs-rest LinearSVC as Stage 2 (imported from `stage2_svm.py`; C and class weight read from `outputs/stage2_config.json`), but applied to **every** comment with no Stage 1 screening. The only thing that differs from the pipeline is the two-stage design.
+- **Training data:** all harmful train comments (103,677) plus a random sample of 2 harmless train comments per harmful one (`--neg-ratio`, seed 42), about 311k comments. All ~1.26 M train comments do not fit in laptop memory with 403k features. If memory is still tight, use `--neg-ratio 1`.
+- **Thresholds:** one per label, the exact max-F1 threshold on **all** validation comments. `stage2_svm.best_threshold` searches the 1-99% score quantiles, which does not reach the right range here: threat is ~0.2% of all comments, so its best threshold lies above the 99th percentile.
+- **Outputs:** `flat_scores_{val,test}.csv.gz` (same layout as `stage2_scores_*`), `flat_thresholds.json`, `flat_metrics_test.csv` (all test comments, plus `f1_on_harmful` for a direct comparison with Stage 2's table), `flat_config.json`.
+
+### Pipeline evaluation (`src/pipeline_eval.py`)
+
+Four systems, each scored on **all** 271k test comments (per-label precision / recall / F1, macro-F1):
+
+| System | What it is |
+|---|---|
+| `flat` | flat baseline |
+| `pipeline` | Stage 2 labels kept only where Stage 1 says harmful, Stage 2 thresholds as delivered |
+| `pipeline_retuned` | same chain, Stage 2 thresholds re-tuned on the val comments Stage 1 passes (the caution in section 6) |
+| `oracle_stage1` | Stage 2 behind a perfect Stage 1: upper bound of the two-stage design |
+
+It also counts, per label, how many missed positives were screened out by Stage 1 and how many passed but were missed by Stage 2. Outputs: `pipeline_compare_test.csv`, `pipeline_miss_attribution.csv`, `pipeline_thresholds_retuned.json`, plus a LaTeX table printed for the report.
+
+### Needed from Person 1
+
+`outputs/stage1_scores_val.csv.gz` and `outputs/stage1_scores_test.csv.gz`, one row for **every** val/test comment in the shared split, keyed by `id`, with at least `pred_harmful` (0/1 at Person 1's tuned threshold). A `score_harmful` column (probability) is welcome for later analysis. If the column has another name, change `STAGE1_PRED` at the top of `pipeline_eval.py`.
+
+### Run
+
+```
+cd src
+python flat_svm.py        # flat baseline
+python pipeline_eval.py   # after stage1_scores_* and stage2_scores_* exist
 ```
